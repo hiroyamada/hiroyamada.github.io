@@ -69,7 +69,8 @@ article button+button{background:#ffffff12;padding:0 16px;border-radius:8px}
  #metres{padding-left:9px;font-size:11px;min-width:34px}
  nav{gap:5px}nav button{width:36px;height:36px}
  #dash{height:42px;padding:0 12px;font-size:13px}
- #tips span{display:none}
+ #tips>span{display:none!important}
+ body.race #tips{display:none}
  #pad{display:grid}
  #touchHint{display:inline}
  body.race #pad{display:none}
@@ -151,7 +152,8 @@ article *{touch-action:pan-y}
 #power:after{content:"";height:4px;width:var(--left);position:absolute;left:0;bottom:0;background:var(--tint);box-shadow:0 0 10px var(--tint)}
 .ring{display:inline-block;width:13px;height:13px;border:2px solid var(--tint,#ffce47);border-radius:100%;box-shadow:0 0 6px var(--tint,#ffce47),inset 0 0 4px var(--tint,#ffce47)}
 #seconds{color:var(--tint);font-variant-numeric:tabular-nums}
-@media(min-width:791px) and (pointer:fine){#tips{bottom:var(--low)}}
+body.race #tips .forExplore,body:not(.race) #tips .forRace{display:none}
+@media(min-width:791px) and (pointer:fine){#tips{bottom:var(--low);left:50%;transform:translateX(-50%);white-space:nowrap}#hud #action{bottom:calc(var(--low) + 58px)}}
 @media(min-width:791px) and (max-width:870px){#tips{font-size:11px;gap:9px;padding:0 10px}}
 @media(min-width:1021px) and (max-width:1150px){#action{left:59%}}
 @media(pointer:coarse),(max-width:790px){
@@ -179,7 +181,7 @@ article *{touch-action:pan-y}
  <button class="glass" id="help" aria-label="Controls" title="Controls · Esc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9C9 5 17 5 15 10L12 13V14M12 17H12.01"/></svg></button>
  <button class="glass" id="full" title="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/></svg></button>
  </nav>
- <div id="tips" class="glass"><span><kbd>W A S D</kbd> Move</span><span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6V10"/></svg> Drag to look</span><span><i class="ring"></i> Run through rings</span><div id="touchHint"><span class="exploreHint">Stick to move</span><span class="raceHint">Hold ◀ ▶ to steer</span> · Run through rings</div></div>
+ <div id="tips" class="glass"><span class="forExplore"><kbd>W A S D</kbd> Move</span><span class="forRace"><kbd>A D</kbd> Steer</span><span class="forRace"><kbd>S</kbd> Stop</span><span class="forRace"><kbd>E</kbd> Leave ride</span><span class="forRace"><kbd>C</kbd> Look back</span><span class="forExplore"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6V10"/></svg> Drag to look</span><span><i class="ring"></i> Run through rings</span><div id="touchHint"><span class="exploreHint">Stick to move</span><span class="raceHint">Hold ◀ ▶ to steer</span> · Run through rings</div></div>
  <button id="dash"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 6V2M9 2H15M18 8L20 6M12 14L15 10"/></svg>Sprint to Gate 48</button>
  <div class="glass" id="timer" hidden></div><div class="glass" id="where" hidden></div>
  <button id="action" class="glass" hidden><kbd>E</kbd><span id="verb">Exit</span><span id="speed"></span></button>
