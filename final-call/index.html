@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Call · Pickup Rush — LAX to JFK</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Inter;src:url(text.woff2)}
+@font-face{font-family:Barlow;src:url(type.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:root{--gold:#ffce47;--edge:clamp(16px,2.65vw,44px);--ink:#101519;--dark:#0b0f13d9;--low:max(18px,env(safe-area-inset-bottom),3.7vh)}
+body{width:100%;height:100vh;background:var(--ink);color:white;font:14px Inter,Arial,sans-serif;overflow:hidden;margin:0}
+canvas,#loading,#hud,#veil{position:fixed;inset:0;height:100%;width:100%}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+#loading{z-index:5;display:grid;place-items:center;background:linear-gradient(0deg,#04080dd9,transparent 35%),url(frame.jpg) center/cover;transition:opacity .38s;pointer-events:none}
+#loading div{text-shadow:0 2px 10px #111;position:absolute;bottom:7%;font-size:12px;letter-spacing:3px;text-transform:uppercase;text-align:center}
+#loading div:after{content:'';display:block;height:2px;background:var(--gold);margin-top:14px;animation:wait 1.4s ease-in-out infinite alternate;transform-origin:left}
+@keyframes wait{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+#hud{pointer-events:none;transition:opacity .2s}
+body.clean #hud{opacity:0}body.clean #hud button{pointer-events:none}
+button{display:inline-flex;cursor:pointer;pointer-events:auto;align-items:center;justify-content:center;color:inherit;border:0;font:inherit;padding:0;transition:filter .16s,transform .16s}
+button:hover{filter:brightness(1.16);transform:translateY(-1px)}button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.glass{border-radius:9px;background:var(--dark);box-shadow:0 4px 20px #0002,inset 0 0 0 1px #fff2;backdrop-filter:blur(13px)}
+#trip,nav,#tips,#dash,#timer,#where{position:absolute;display:flex;align-items:center}
+#trip,nav{top:max(var(--edge),env(safe-area-inset-top))}
+#trip,#tips{left:var(--edge)}
+nav,#dash{right:var(--edge)}
+#trip{height:44px;overflow:hidden;font-weight:600;letter-spacing:.1px;gap:14px;padding-right:15px}
+#trip b{font:22px Barlow,Arial,sans-serif;background:var(--gold);color:var(--ink);height:100%;display:grid;place-items:center;padding:0 13px}
+#trip span{display:flex;align-items:center;gap:9px}
+#trip svg{width:17px;transform:rotate(38deg)}
+#metres{color:#fcfbf4d9;border-left:1px solid #ffffff45;padding-left:13px;font-size:13px;min-width:44px;font-variant-numeric:tabular-nums}
+nav{gap:9px}
+nav button{height:43px;width:43px}
+#tips,#dash{bottom:var(--low);height:48px;gap:20px;font-size:13px;padding:0 17px}
+#tips{transition:opacity .35s}
+#tips span{display:flex;align-items:center;gap:7px}
+kbd{display:inline-flex;font:600 11px Inter,Arial;letter-spacing:1px;border:1px solid #fff7;border-bottom-width:2px;border-radius:4px;padding:4px 6px;white-space:nowrap}
+#dash,.action{border-radius:9px;color:#14191a;background:var(--gold);font-weight:700;gap:9px;font-size:14px;box-shadow:0 4px 16px #0002}
+.action{height:46px;padding:0 20px}
+#timer,#where{left:50%;transform:translateX(-50%);white-space:nowrap}
+#timer{top:var(--edge);padding:7px 19px;color:var(--gold);font:30px Barlow;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#where{bottom:var(--low);height:43px;padding:0 16px}
+#veil{background:#07101788;backdrop-filter:blur(5px);display:grid;place-items:center;z-index:2;padding:16px}
+article{width:min(400px,100%);background:#11171bf5;padding:28px;border-radius:16px;box-shadow:0 12px 52px #0004;max-height:95vh;overflow:auto}
+h1{font:40px Barlow,Arial;margin:8px 0 12px;line-height:1.06}
+small{color:var(--gold);font-size:11px;letter-spacing:2px}
+p{margin:0 0 22px;line-height:1.55;color:#dae0e3}
+article footer{display:flex;gap:10px}
+article button+button{background:#ffffff12;padding:0 16px;border-radius:8px}
+#pad{position:absolute;bottom:var(--low);left:var(--edge);pointer-events:auto;width:112px;height:112px;background:#131a2088;border:1px solid #fff7;border-radius:100%;display:none;place-items:center}
+#pad i{display:block;width:43px;height:43px;border-radius:100%;background:#fff9;box-shadow:0 1px 8px #0003}
+#reveal{display:none}
+#touchHint{display:none}
+[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:790px){
+ #trip{height:38px;gap:9px;font-size:12px;padding-right:11px}
+ #trip b{font-size:19px;padding:0 9px}
+ #trip svg{display:none}
+ #metres{padding-left:9px;font-size:11px;min-width:34px}
+ nav{gap:5px}nav button{width:36px;height:36px}
+ #dash{height:42px;padding:0 12px;font-size:13px}
+ #tips span{display:none}
+ #pad{display:grid}
+ #touchHint{display:inline}
+ #tips,#where{bottom:auto;top:calc(var(--edge) + 55px);left:50%;transform:translateX(-50%);height:34px;font-size:11px;white-space:nowrap;padding:0 9px}
+ #timer{top:calc(var(--edge) + 45px);font-size:21px}
+ body.race #where{bottom:var(--low);top:auto;left:auto;right:var(--edge);transform:none;max-width:calc(100vw - 155px);height:auto;min-height:38px;padding:8px 11px;white-space:normal;line-height:1.4;text-align:center}
+}
+@media(max-width:370px){#trip{font-size:10px;gap:6px}#trip b{padding:0 6px}nav{gap:3px}nav button{width:30px}#metres{padding-left:5px}}
+@media(min-width:741px){#where{bottom:calc(var(--low) + 58px)}}
+#camera:disabled{opacity:.45;cursor:default}#camera[aria-pressed=true]{color:var(--gold)}
+#heat,#action{position:absolute;display:flex;align-items:center;font-size:13px;font-weight:600;gap:10px;padding:0 14px}
+#action{bottom:var(--low);height:46px;left:50%;translate:-50%;white-space:nowrap}
+#action kbd{background:var(--gold);color:var(--ink);border:0;padding:5px 7px}
+#speed:not(:empty){padding-left:11px;border-left:1px solid #ffffff45;color:var(--gold);font-variant-numeric:tabular-nums}
+#heat{top:calc(max(var(--edge),env(safe-area-inset-top)) + 53px);left:var(--edge);height:36px;--tone:var(--gold);gap:8px;padding:0 11px;font-size:12px}
+#heat.chase{--tone:#ff7561;background:#340c0bed}
+#heat svg{color:var(--tone);width:16px}
+#bars{display:flex;gap:3px;transform:skewX(-12deg);margin:0 3px}
+#bars i{width:13px;height:11px;background:linear-gradient(to right,var(--tone) var(--charge),#ffffff40 var(--charge))}
+@media(max-width:790px),(pointer:coarse){
+ #action{left:auto;right:var(--edge);translate:0;bottom:calc(var(--low) + 53px);height:44px;font-size:12px;padding:0 12px}
+ #action kbd{display:none}
+ #heat{top:calc(max(var(--edge),env(safe-area-inset-top)) + 45px);height:31px;font-size:11px}
+ #heat svg{display:none}
+ #bars i{width:9px}
+ #timer{top:calc(max(var(--edge),env(safe-area-inset-top)) + 45px);right:var(--edge);transform:none;left:auto;font-size:22px;padding:4px 13px}
+ #where,body.race #where{top:calc(max(var(--edge),env(safe-area-inset-top)) + 86px);height:30px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);font-size:11px;max-width:94vw;min-height:0;white-space:nowrap}
+}
+@media(max-width:390px){#trip{font-size:10px;gap:6px}#trip b{padding:0 7px}nav{gap:3px}nav button{width:29px}#metres{padding-left:5px}}
+@media(max-width:340px){#full{display:none}}
+@media(max-height:490px){#where,body.race #where{top:auto;bottom:var(--low);left:50%;right:auto;max-width:48vw;white-space:normal}}
+#route,#equipment{position:absolute;display:flex;gap:8px;align-items:center}
+#route{top:calc(max(var(--edge),env(safe-area-inset-top)) + 51px);left:var(--edge);font-weight:600;font-size:12px;height:35px;padding:0 12px;overflow:hidden}
+#route svg{width:16px;color:var(--gold)}
+#route i{display:block;position:absolute;bottom:0;left:0;background:var(--gold);height:2px;min-width:4%}
+#heat{top:calc(max(var(--edge),env(safe-area-inset-top)) + 94px)}
+#equipment{left:var(--edge);bottom:var(--low);height:46px;gap:6px}
+#equipment button{height:100%;padding:0 13px;gap:8px;font-weight:600;font-size:13px}
+#equipment svg{width:18px;color:var(--gold)}
+#equipment button:disabled{pointer-events:none;color:#aaa}
+#tips{bottom:calc(var(--low) + 56px);height:39px;font-size:12px}
+#where{font-size:13px}
+#action{bottom:var(--low)}
+#zone{max-width:180px}
+#trail{width:100%;height:auto;margin:15px 0 9px;stroke:none;fill:#f2f6fd;font:12px Inter}
+#mapKey{color:#c4ccd5;font-size:10px;letter-spacing:1.2px}
+article{touch-action:pan-y}
+article *{touch-action:pan-y}
+@media(min-width:791px) and (max-width:1020px){
+ #action{bottom:calc(var(--low) + 55px)}
+ #where{bottom:calc(var(--low) + 110px)}
+ #equipment button{font-size:12px;padding:0 9px}
+}
+@media(pointer:coarse),(max-width:790px){
+ #route{top:calc(max(var(--edge),env(safe-area-inset-top)) + 45px);height:31px;font-size:11px}
+ #equipment{left:auto;right:var(--edge);bottom:calc(var(--low) + 53px);height:43px}
+ .race #equipment{bottom:var(--low)}
+ #equipment kbd{display:none}
+ #equipment button{font-size:12px;gap:5px;padding:0 10px}
+ #action{bottom:calc(var(--low) + 103px)}
+ .race #action{bottom:calc(var(--low) + 51px)}
+ #tips{top:calc(var(--edge) + 84px);height:31px;font-size:11px}
+ #heat{left:var(--edge);top:calc(var(--edge) + 82px);height:28px}
+ #heat:not([hidden])~#pad{border-color:#ffc975}
+ #hud:has(#heat:not([hidden])) #where{top:calc(var(--edge) + 118px)}
+ #where,body.race #where{bottom:auto;top:calc(var(--edge) + 83px);left:50%;right:auto;transform:translateX(-50%);max-width:94vw;font-size:11px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #hud #where,body #hud:has(#heat:not([hidden])) #where{top:auto;bottom:var(--low);max-width:37vw;white-space:normal;line-height:1.3;height:auto;padding:6px 9px}
+ #tips{display:none}
+}
+@media(max-width:390px){#equipment button{font-size:11px;padding:0 8px}#equipment svg{width:15px}}
+@media(max-height:660px){article{padding:16px 23px}h1{font-size:32px;margin:5px 0 9px}#trail{height:clamp(211px,100dvh - 268px,323px);margin:8px 0 5px}article p{margin-bottom:14px}}
+@media(max-height:510px){article:has(#trail){width:min(650px,100%)}article:has(#trail) #trail{float:right;width:52%;height:clamp(184px,100dvh - 102px,290px);margin:-38px 0 0 4px}article:has(#trail) footer{margin-top:20px}article:has(#trail) button{padding:0 11px}}
+#power{height:100%;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px}
+#power:after{content:"";height:4px;width:var(--left);position:absolute;left:0;bottom:0;background:var(--tint);box-shadow:0 0 10px var(--tint)}
+.ring{display:inline-block;width:13px;height:13px;border:2px solid var(--tint,#ffce47);border-radius:100%;box-shadow:0 0 6px var(--tint,#ffce47),inset 0 0 4px var(--tint,#ffce47)}
+#seconds{color:var(--tint);font-variant-numeric:tabular-nums}
+@media(min-width:791px) and (pointer:fine){#tips{bottom:var(--low)}}
+@media(min-width:791px) and (max-width:870px){#tips{font-size:11px;gap:9px;padding:0 10px}}
+@media(min-width:1021px) and (max-width:1150px){#action{left:59%}}
+@media(pointer:coarse),(max-width:790px){
+ #power{position:fixed;left:var(--edge);bottom:calc(var(--low) + 122px);height:31px;font-size:11px;padding:0 10px;gap:6px}
+ #power .ring{width:9px;height:9px}
+}
+#siren{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at 50% 45%,transparent 52%,#ff1e2a66 78%,#ff1e2ad9 100%);animation:siren .55s ease-in-out infinite alternate}
+@keyframes siren{from{filter:hue-rotate(0)}to{filter:hue-rotate(-150deg) brightness(.8)}}
+/* No route button: lift the heat meter into its place. */
+#heat{top:calc(max(var(--edge),env(safe-area-inset-top)) + 53px)}
+@media(pointer:coarse),(max-width:790px){
+ #heat{top:calc(max(var(--edge),env(safe-area-inset-top)) + 45px)}
+ #hud:has(#heat:not([hidden])) #where{top:calc(var(--edge) + 83px)}
+}
+</style>
+</head>
+<body>
+<canvas aria-label="Final Call at LAX · West Gates"></canvas>
+<div id="loading"><div>Entering LAX · West Gates</div></div>
+<div id="siren"></div>
+<div id="hud">
+ <div class="glass" id="trip"><b>48</b><span><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1Q14 1 14 6V9L23 15V17L14 14L13 20L16 22V23L12 22L8 23V22L11 20L10 14L1 17V15L10 9V6Q10 1 12 1"/></svg>LAX → JFK</span><span id="metres">674 m</span></div>
+ <nav>
+ <button class="glass" id="audio" aria-label="Mute sound" title="Sound · M"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg></button>
+ <button class="glass" id="help" aria-label="Controls" title="Controls · Esc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9C9 5 17 5 15 10L12 13V14M12 17H12.01"/></svg></button>
+ <button class="glass" id="full" title="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/></svg></button>
+ </nav>
+ <div id="tips" class="glass"><span><kbd>W A S D</kbd> Move</span><span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6V10"/></svg> Drag to look</span><span><i class="ring"></i> Run through rings</span><div id="touchHint">Stick to move · Run through rings</div></div>
+ <button id="dash"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 6V2M9 2H15M18 8L20 6M12 14L15 10"/></svg>Sprint to Gate 48</button>
+ <div class="glass" id="timer" hidden></div><div class="glass" id="where" hidden></div>
+ <button id="action" class="glass" hidden><kbd>E</kbd><span id="verb">Exit</span><span id="speed"></span></button>
+ <div class="glass" id="heat" hidden><svg viewBox="0 0 24 24"><path d="M12 2Q16 5 21 5C21 15 19 18 12 22C5 18 3 15 3 5Q8 5 12 2Z"/><path d="M12 8V13M12 16v.1"/></svg><span id="status">Heat</span><div id="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+ <div id="equipment">
+ <div id="power" class="glass" hidden><i class="ring"></i><strong id="item"></strong><span id="seconds"></span></div>
+ </div>
+ <div id="pad"><i></i></div>
+</div>
+<div id="veil" hidden><article role="dialog" aria-modal="true" aria-labelledby="title"><small>ME 418　 /　 LAX → JFK</small><h1 id="title"></h1><p id="message"></p><footer><button id="primary" class="action"></button><button id="other"></button></footer></article></div>
+<script defer src="main.js"></script></body></html>
